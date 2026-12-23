@@ -3,6 +3,10 @@ import type {
   ShopifyRequestContext,
   StorefrontClient,
 } from '@shopify/hydrogen';
+import type {
+  CustomerSession,
+  ReadonlyCustomerSessionManager,
+} from '@shopify/hydrogen/customer-account';
 import {createContext} from 'react-router';
 import type {RouterContextProvider} from 'react-router';
 
@@ -11,6 +15,9 @@ export const waitUntilContext = createContext<ExecutionContext['waitUntil']>();
 export const cacheContext = createContext<CacheInstance>();
 export const requestContextContext = createContext<ShopifyRequestContext>();
 export const storefrontContext = createContext<StorefrontClient>();
+export const readonlySessionContext =
+  createContext<ReadonlyCustomerSessionManager>();
+export const customerSessionContext = createContext<CustomerSession | null>();
 
 export async function createAppLoadContext(
   _request: Request,

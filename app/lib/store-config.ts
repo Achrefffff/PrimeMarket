@@ -1,0 +1,44 @@
+/**
+ * Configuration éditoriale centralisée de Prime Market.
+ * Aucun prix, stock ou produit en dur — uniquement les mentions de service
+ * facilement modifiables par le client en un seul endroit.
+ */
+export const STORE_CONFIG = {
+  brandName: 'Prime Market',
+  tagline: 'L’essentiel malin du quotidien, sélectionné avec exigence.',
+  announcementBar:
+    'Expédition soignée en France · Paiement 100 % sécurisé · Service client réactif',
+  shippingInfo:
+    'Expédition suivie en France métropolitaine. Les frais et délais exacts sont calculés automatiquement à l’étape de paiement.',
+  returnsInfo:
+    'Vous disposez d’un délai légal de rétractation de 14 jours après réception pour retourner un article non utilisé dans son emballage d’origine.',
+  paymentInfo:
+    'Paiement sécurisé via Shopify Payments (Carte Bancaire, Visa, Mastercard, Apple Pay, Shop Pay).',
+  pillars: [
+    {
+      title: 'Sélection vérifiée',
+      description: 'Produits du quotidien, maison, beauté et univers enfants choisis pour leur rapport qualité-prix.',
+    },
+    {
+      title: 'Expédition suivie',
+      description: 'Préparation rapide et numéro de suivi communiqué dès le départ de votre colis.',
+    },
+    {
+      title: 'Paiement sécurisé',
+      description: 'Transactions chiffrées via le checkout officiel Shopify.',
+    },
+    {
+      title: 'Retours simplifiés',
+      description: 'Accompagnement client clair et droit de rétractation garanti.',
+    },
+  ],
+  featuredCollectionHandles: [
+    'jouets',
+    'parfums-beaute',
+    'maison-rangement',
+    'cuisine-table',
+    'fete-loisirs',
+    'voyage-quotidien',
+    'hygiene-essentiels',
+  ],
+} as const;
