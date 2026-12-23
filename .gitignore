@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+.react-router/
+.cache/
+
+# Hydrogen generated GraphQL editor types
+storefront-graphql-env.d.ts
+customer-account-graphql-env.d.ts
+
+# Environment & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+
+# Shopify CLI local state
+.shopify/
+
+# Logs & OS files
+*.log
+*.tsbuildinfo
+npm-debug.log*
+.DS_Store
+Thumbs.db
