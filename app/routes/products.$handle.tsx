@@ -489,13 +489,20 @@ function ProductDetailContent({product}: {product: ProductDetailData}) {
     return list;
   }, [product.images.nodes, selectedVariant?.image]);
 
-  // Sync active gallery index when variant changes image
+  // Sync active gallery index (desktop + mobile carousel) when variant changes image
   useEffect(() => {
     const vUrl = selectedVariant?.image?.url;
     if (!vUrl) return;
     const idx = galleryImages.findIndex((img) => img.url === vUrl);
     if (idx >= 0) {
       setActiveImageIdx(idx);
+      const mobileEl = mobileGalleryRef.current;
+      if (mobileEl && mobileEl.clientWidth > 0) {
+        mobileEl.scrollTo({
+          left: idx * mobileEl.clientWidth,
+          behavior: 'smooth',
+        });
+      }
     }
   }, [selectedVariant?.image?.url, galleryImages]);
 
