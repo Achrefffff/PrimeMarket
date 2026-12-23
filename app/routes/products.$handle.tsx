@@ -17,7 +17,12 @@ import type {Route} from './+types/products.$handle';
 import {ProductCard} from '~/components/ProductCard';
 import {AnalyticsEvent, getAnalytics} from '~/lib/analytics';
 import {openCartDrawer} from '~/lib/cart-drawer';
-import {formatPrice, shopifyImageSrcSet, shopifyImageUrl} from '~/lib/format';
+import {
+  cleanVendor,
+  formatPrice,
+  shopifyImageSrcSet,
+  shopifyImageUrl,
+} from '~/lib/format';
 import {routeTemplates} from '~/lib/routes';
 import {storefrontContext} from '~/lib/server-context';
 import {STORE_CONFIG} from '~/lib/store-config';
@@ -181,6 +186,11 @@ const RECOMMENDATIONS_QUERY = gql(`
       title
       vendor
       availableForSale
+      options(first: 3) {
+        optionValues {
+          name
+        }
+      }
       featuredImage {
         url
         altText
@@ -658,9 +668,9 @@ function ProductDetailContent({product}: {product: ProductDetailData}) {
         {/* Panneau d'achat Sticky (5 cols desktop) */}
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-24">
-            {product.vendor && product.vendor !== 'Prime Market' ? (
+            {cleanVendor(product.vendor) ? (
               <p className="text-xs font-semibold tracking-[0.14em] text-prime-blue-text uppercase">
-                {product.vendor}
+                {cleanVendor(product.vendor)}
               </p>
             ) : null}
 

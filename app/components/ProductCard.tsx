@@ -1,7 +1,15 @@
 import {getStandardRoute, type MoneyV2} from '@shopify/hydrogen';
 import {ProductView} from '@shopify/hydrogen/react';
+import {useState} from 'react';
 import {Link} from 'react-router';
-import {formatPrice, shopifyImageSrcSet, shopifyImageUrl} from '~/lib/format';
+import {useCartForm} from '~/lib/cart';
+import {openCartDrawer} from '~/lib/cart-drawer';
+import {
+  cleanVendor,
+  formatPrice,
+  shopifyImageSrcSet,
+  shopifyImageUrl,
+} from '~/lib/format';
 import {routeTemplates} from '~/lib/routes';
 
 export interface ProductCardData {
@@ -10,6 +18,9 @@ export interface ProductCardData {
   title: string;
   vendor?: string | null;
   availableForSale?: boolean;
+  options?: Array<{
+    optionValues: Array<{name: string}>;
+  }>;
   featuredImage?: {
     url: string;
     altText?: string | null;
@@ -43,6 +54,9 @@ export function ProductCard({
   viewContext = 'collection',
   priority = false,
 }: ProductCardProps) {
+  const {formProps, register} = useCartForm();
+  const [adding, setAdding] = useState(false);
+
   const href = getStandardRoute(routeTemplates, 'product', {
     productHandle: product.handle,
   });
@@ -65,7 +79,11 @@ export function ProductCard({
     product.priceRange.maxVariantPrice != null &&
     product.priceRange.maxVariantPrice.amount !==
       product.priceRange.minVariantPrice.amount;
+  const hasMultipleOptions = (product.options ?? []).some(
+    (opt) => opt.optionValues.length > 1,
+  );
 
+  const vendorLabel = cleanVendor(product.vendor);
   const image = product.featuredImage;
 
   return (
@@ -120,11 +138,11 @@ export function ProductCard({
           </div>
         </Link>
 
-        <div className="mt-3 flex flex-1 flex-col justify-between gap-1.5 px-0.5">
+        <div className="mt-3 flex flex-1 flex-col justify-between gap-2 px-0.5">
           <div>
-            {product.vendor && product.vendor !== 'Prime Market' ? (
+            {vendorLabel ? (
               <p className="text-[11px] font-medium tracking-wider text-ink-muted uppercase">
-                {product.vendor}
+                {vendorLabel}
               </p>
             ) : null}
             <h3 className="mt-0.5 line-clamp-2 font-sans text-[14px] leading-snug font-medium text-ink transition-colors group-hover:text-prime-blue-text sm:text-[15px]">
@@ -134,17 +152,63 @@ export function ProductCard({
             </h3>
           </div>
 
-          <div className="flex flex-wrap items-baseline gap-2 pt-0.5">
-            <span className="text-[15px] font-semibold text-ink tabular-nums">
-              {hasPriceRange
-                ? `Dès ${formatPrice(product.priceRange.minVariantPrice)}`
-                : formatPrice(price)}
-            </span>
-            {isOnSale && compareAt ? (
-              <span className="text-xs text-ink-muted line-through tabular-nums">
-                {formatPrice(compareAt)}
+          <div className="space-y-2.5 pt-0.5">
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="text-[15px] font-semibold text-ink tabular-nums">
+                {hasPriceRange
+                  ? `Dès ${formatPrice(product.priceRange.minVariantPrice)}`
+                  : formatPrice(price)}
               </span>
-            ) : null}
+              {isOnSale && compareAt ? (
+                <span className="text-xs text-ink-muted line-through tabular-nums">
+                  {formatPrice(compareAt)}
+                </span>
+              ) : null}
+            </div>
+
+            {/* Action rapide minimaliste */}
+            {!isAvailable ? (
+              <button
+                type="button"
+                disabled
+                className="flex min-h-11 w-full cursor-not-allowed items-center justify-center rounded-full border border-border bg-surface-subtle px-4 text-xs font-medium text-ink-muted"
+              >
+                Épuisé
+              </button>
+            ) : hasMultipleOptions || !variant?.id ? (
+              <Link
+                to={href}
+                prefetch="intent"
+                className="flex min-h-11 w-full items-center justify-center rounded-full border border-border-strong bg-white px-4 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
+              >
+                Choisir une option
+              </Link>
+            ) : (
+              <form
+                {...formProps({
+                  beforeSubmit: () => setAdding(true),
+                  afterSubmit: () => {
+                    setAdding(false);
+                    openCartDrawer();
+                  },
+                })}
+              >
+                <input
+                  type="hidden"
+                  {...register('merchandiseId', {value: variant.id})}
+                />
+                <input type="hidden" {...register('quantity', {value: 1})} />
+                <button
+                  type="submit"
+                  {...register('add')}
+                  disabled={adding}
+                  aria-busy={adding}
+                  className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-border-strong bg-white px-4 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white disabled:opacity-50"
+                >
+                  {adding ? 'Ajout…' : '+ Ajouter'}
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </article>

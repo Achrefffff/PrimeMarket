@@ -43,3 +43,13 @@ export function shopifyImageSrcSet(
 ): string {
   return widths.map((w) => `${shopifyImageUrl(url, w)} ${w}w`).join(', ');
 }
+
+/**
+ * Nettoie les noms de marques importés (retire les identifiants numériques type "(7631167827956975368)").
+ */
+export function cleanVendor(vendor: string | null | undefined): string | null {
+  if (!vendor) return null;
+  const cleaned = vendor.replace(/\s*\(\d+\)\s*$/, '').trim();
+  if (!cleaned || cleaned.toLowerCase() === 'prime market') return null;
+  return cleaned;
+}

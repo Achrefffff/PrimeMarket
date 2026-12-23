@@ -51,6 +51,11 @@ const SEARCH_PRODUCTS_QUERY = gql(`
           title
           vendor
           availableForSale
+          options(first: 3) {
+            optionValues {
+              name
+            }
+          }
           featuredImage {
             url
             altText
