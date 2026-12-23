@@ -11,7 +11,6 @@ import {
   useRef,
   useState,
   type MouseEvent,
-  type SubmitEvent,
 } from 'react';
 import {Link, useLocation, useNavigate} from 'react-router';
 import type {Route} from './+types/products.$handle';
@@ -455,7 +454,7 @@ export default function ProductDetailRoute({loaderData}: Route.ComponentProps) {
 }
 
 function ProductDetailContent({product}: {product: ProductDetailData}) {
-  const {options, selectedVariant, errors, formProps, register} =
+  const {options, selectedVariant, errors, pending, formProps, register} =
     useProductForm();
   const location = useLocation();
   const [quantity, setQuantity] = useState(1);
@@ -514,13 +513,11 @@ function ProductDetailContent({product}: {product: ProductDetailData}) {
     Number(compareAt.amount) > Number(price.amount);
   const isAvailable = Boolean(selectedVariant?.availableForSale);
 
-  const baseForm = formProps();
-  const handleAddSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    baseForm.onSubmit?.(event);
-    if (isAvailable && selectedVariant) {
+  const addFormProps = formProps({
+    afterSubmit: () => {
       openCartDrawer();
-    }
-  };
+    },
+  });
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-12">
@@ -706,11 +703,7 @@ function ProductDetailContent({product}: {product: ProductDetailData}) {
             </p>
 
             {/* Formulaire Produit Hydrogen (variantes + quantité + ajout panier) */}
-            <form
-              {...baseForm}
-              onSubmit={handleAddSubmit}
-              className="mt-6 space-y-5"
-            >
+            <form {...addFormProps} className="mt-6 space-y-5">
               <input type="hidden" {...register('merchandiseId', {})} />
 
               {/* Sélecteur de variantes (masqué si produit à 1 seule variante) */}
@@ -872,18 +865,24 @@ function ProductDetailContent({product}: {product: ProductDetailData}) {
 
                 <button
                   {...register('addToCart', {})}
-                  disabled={!isAvailable || !selectedVariant}
+                  disabled={!isAvailable || !selectedVariant || pending}
+                  aria-busy={pending}
                   className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-ink px-6 text-sm font-semibold text-white transition-colors hover:bg-prime-blue-text disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-muted"
                 >
-                  {isAvailable ? 'Ajouter au panier' : 'Actuellement épuisé'}
+                  {pending
+                    ? 'Ajout au panier…'
+                    : isAvailable
+                      ? 'Ajouter au panier'
+                      : 'Actuellement épuisé'}
                 </button>
               </div>
 
               {/* Erreurs éventuelles */}
-              {errors.userErrors.length > 0 || errors.networkErrors ? (
+              {errors.userErrors.length > 0 ||
+              errors.networkErrors.length > 0 ? (
                 <p role="alert" className="text-xs text-danger">
                   {errors.userErrors.map((e) => e.message).join(' ') ||
-                    'Impossible d’ajouter cet article au panier.'}
+                    'Impossible d’ajouter cet article au panier. Veuillez réessayer.'}
                 </p>
               ) : null}
             </form>
@@ -949,8 +948,7 @@ function ProductDetailContent({product}: {product: ProductDetailData}) {
       {showStickyBar ? (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-white/95 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[var(--shadow-sticky)] backdrop-blur-md lg:hidden">
           <form
-            {...baseForm}
-            onSubmit={handleAddSubmit}
+            {...addFormProps}
             className="mx-auto flex max-w-lg items-center justify-between gap-3"
           >
             <input type="hidden" {...register('merchandiseId', {})} />
@@ -969,10 +967,15 @@ function ProductDetailContent({product}: {product: ProductDetailData}) {
 
             <button
               {...register('addToCart', {})}
-              disabled={!isAvailable || !selectedVariant}
+              disabled={!isAvailable || !selectedVariant || pending}
+              aria-busy={pending}
               className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-ink px-5 text-sm font-semibold text-white transition-colors hover:bg-prime-blue-text disabled:bg-surface-muted disabled:text-ink-muted"
             >
-              {isAvailable ? 'Ajouter au panier' : 'Épuisé'}
+              {pending
+                ? 'Ajout…'
+                : isAvailable
+                  ? 'Ajouter au panier'
+                  : 'Épuisé'}
             </button>
           </form>
         </div>
