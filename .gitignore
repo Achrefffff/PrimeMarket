@@ -19,6 +19,9 @@ customer-account-graphql-env.d.ts
 # Shopify CLI local state
 .shopify/
 
+# Local catalog import exports (do not commit)
+import/
+
 # Logs & OS files
 *.log
 *.tsbuildinfo
