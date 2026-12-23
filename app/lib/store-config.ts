@@ -14,6 +14,17 @@ export const STORE_CONFIG = {
     'Vous disposez d’un délai légal de rétractation de 14 jours après réception pour retourner un article non utilisé dans son emballage d’origine.',
   paymentInfo:
     'Paiement sécurisé via Shopify Payments (Carte Bancaire, Visa, Mastercard, Apple Pay, Shop Pay).',
+  hero: {
+    eyebrow: 'Sélection Prime Market · France',
+    title: 'Des essentiels bien choisis,',
+    titleHighlight: 'au juste prix.',
+    subtitle:
+      'Maison, beauté, cuisine, loisirs et univers enfants : découvrez un catalogue pensé pour allier qualité, praticité et design épuré.',
+    buttonLabel: 'Explorer le catalogue',
+    buttonLink: '/collections',
+    secondaryLabel: 'Jouets & Enfants',
+    secondaryLink: '/collections/jouets',
+  },
   pillars: [
     {
       title: 'Sélection vérifiée',

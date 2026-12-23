@@ -1,6 +1,7 @@
 import {getStandardRoute, gql} from '@shopify/hydrogen';
 import {Link} from 'react-router';
 import type {Route} from './+types/home';
+import {HomeHero, type HomeHeroData} from '~/components/HomeHero';
 import {ProductCard} from '~/components/ProductCard';
 import {shopifyImageSrcSet, shopifyImageUrl} from '~/lib/format';
 import {routeTemplates} from '~/lib/routes';
@@ -12,6 +13,56 @@ const HOME_QUERY = gql(`
     shop {
       name
       description
+    }
+    hero: metaobject(handle: {type: "hero_banner", handle: "accueil"}) {
+      eyebrow: field(key: "eyebrow") {
+        value
+      }
+      title: field(key: "title") {
+        value
+      }
+      titleHighlight: field(key: "title_highlight") {
+        value
+      }
+      subtitle: field(key: "subtitle") {
+        value
+      }
+      buttonLabel: field(key: "button_label") {
+        value
+      }
+      buttonLink: field(key: "button_link") {
+        value
+      }
+      secondaryLabel: field(key: "secondary_label") {
+        value
+      }
+      secondaryLink: field(key: "secondary_link") {
+        value
+      }
+      image: field(key: "image") {
+        reference {
+          ... on MediaImage {
+            image {
+              url
+              altText
+              width
+              height
+            }
+          }
+        }
+      }
+      imageMobile: field(key: "image_mobile") {
+        reference {
+          ... on MediaImage {
+            image {
+              url
+              altText
+              width
+              height
+            }
+          }
+        }
+      }
     }
     collections(first: 10) {
       nodes {
@@ -97,6 +148,22 @@ export const meta: Route.MetaFunction = ({data}) => {
   ];
 };
 
+function cleanText(value: string | null | undefined): string | null {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : null;
+}
+
+function safeHeroLink(
+  value: string | null | undefined,
+  fallback: string,
+): string {
+  const trimmed = value?.trim();
+  if (trimmed && (trimmed.startsWith('/') || trimmed.startsWith('https://'))) {
+    return trimmed;
+  }
+  return fallback;
+}
+
 export async function loader({context}: Route.LoaderArgs) {
   const storefront = context.get(storefrontContext);
   const {data} = await storefront.graphql(HOME_QUERY);
@@ -114,121 +181,52 @@ export async function loader({context}: Route.LoaderArgs) {
   });
 
   const products = data?.products?.nodes ?? [];
+  const metaHero = data?.hero;
+  const defaults = STORE_CONFIG.hero;
+
+  const desktopRef = metaHero?.image?.reference;
+  const mobileRef = metaHero?.imageMobile?.reference;
+
+  const hero: HomeHeroData = {
+    eyebrow: cleanText(metaHero?.eyebrow?.value) ?? defaults.eyebrow,
+    title: cleanText(metaHero?.title?.value) ?? defaults.title,
+    titleHighlight:
+      cleanText(metaHero?.titleHighlight?.value) ?? defaults.titleHighlight,
+    subtitle: cleanText(metaHero?.subtitle?.value) ?? defaults.subtitle,
+    buttonLabel:
+      cleanText(metaHero?.buttonLabel?.value) ?? defaults.buttonLabel,
+    buttonLink: safeHeroLink(metaHero?.buttonLink?.value, defaults.buttonLink),
+    secondaryLabel:
+      cleanText(metaHero?.secondaryLabel?.value) ?? defaults.secondaryLabel,
+    secondaryLink: safeHeroLink(
+      metaHero?.secondaryLink?.value,
+      defaults.secondaryLink,
+    ),
+    image:
+      desktopRef && 'image' in desktopRef && desktopRef.image
+        ? desktopRef.image
+        : null,
+    imageMobile:
+      mobileRef && 'image' in mobileRef && mobileRef.image
+        ? mobileRef.image
+        : null,
+  };
 
   return {
     shopName: data?.shop?.name ?? STORE_CONFIG.brandName,
     shopDescription: data?.shop?.description ?? STORE_CONFIG.tagline,
+    hero,
     collections,
     products,
   };
 }
 
 export default function HomePage({loaderData}: Route.ComponentProps) {
-  const {collections, products} = loaderData;
-  const heroProducts = products
-    .filter((p) => p.featuredImage?.url)
-    .slice(0, 3);
+  const {hero, collections, products} = loaderData;
 
   return (
     <div>
-      {/* Hero Minimaliste Premium */}
-      <section className="border-b border-border bg-gradient-to-b from-surface-subtle via-white to-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-20">
-          <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-3.5 py-1.5 text-xs font-semibold text-ink shadow-[var(--shadow-subtle)]">
-              <span className="h-2 w-2 rounded-full bg-prime-yellow ring-2 ring-prime-yellow/30" />
-              Sélection Prime Market · France
-            </div>
-
-            <h1 className="mt-5 font-display text-[32px] leading-[1.12] font-bold tracking-[-0.03em] text-ink sm:text-4xl lg:text-[52px]">
-              Des essentiels bien choisis,{' '}
-              <span className="text-prime-blue-text">au juste prix.</span>
-            </h1>
-
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-secondary sm:text-base">
-              Maison, beauté, cuisine, loisirs et univers enfants : découvrez un
-              catalogue pensé pour allier qualité, praticité et design épuré.
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link
-                to="/collections"
-                className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-7 text-sm font-semibold text-white transition-colors hover:bg-prime-blue-text"
-              >
-                Explorer le catalogue
-              </Link>
-              <Link
-                to={getStandardRoute(routeTemplates, 'collection', {
-                  collectionHandle: 'jouets',
-                })}
-                className="inline-flex min-h-12 items-center justify-center rounded-full bg-prime-yellow px-6 text-sm font-semibold text-ink transition-colors hover:bg-prime-yellow-hover"
-              >
-                Jouets &amp; Enfants
-              </Link>
-            </div>
-          </div>
-
-          {/* Mosaïque éditoriale dynamique alimentée par les vrais produits Shopify */}
-          {heroProducts.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-6">
-              {heroProducts[0] ? (
-                <Link
-                  to={getStandardRoute(routeTemplates, 'product', {
-                    productHandle: heroProducts[0].handle,
-                  })}
-                  className="group relative col-span-2 aspect-[16/10] overflow-hidden rounded-3xl border border-border bg-surface-subtle p-6 transition-shadow hover:shadow-[var(--shadow-card-hover)] sm:col-span-1 sm:row-span-2 sm:aspect-auto"
-                >
-                  <img
-                    src={shopifyImageUrl(
-                      heroProducts[0].featuredImage!.url,
-                      800,
-                    )}
-                    srcSet={shopifyImageSrcSet(
-                      heroProducts[0].featuredImage!.url,
-                      [320, 640, 960],
-                    )}
-                    sizes="(min-width: 1024px) 25vw, 90vw"
-                    alt={
-                      heroProducts[0].featuredImage!.altText ||
-                      heroProducts[0].title
-                    }
-                    fetchPriority="high"
-                    className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
-                  />
-                  <span className="absolute right-3 bottom-3 left-3 truncate rounded-full bg-white/92 px-3.5 py-1.5 text-xs font-medium text-ink backdrop-blur-xs">
-                    {heroProducts[0].title}
-                  </span>
-                </Link>
-              ) : null}
-
-              {heroProducts.slice(1, 3).map((item) => (
-                <Link
-                  key={item.id}
-                  to={getStandardRoute(routeTemplates, 'product', {
-                    productHandle: item.handle,
-                  })}
-                  className="group relative aspect-square overflow-hidden rounded-3xl border border-border bg-surface-subtle p-4 transition-shadow hover:shadow-[var(--shadow-card-hover)]"
-                >
-                  <img
-                    src={shopifyImageUrl(item.featuredImage!.url, 480)}
-                    srcSet={shopifyImageSrcSet(
-                      item.featuredImage!.url,
-                      [240, 480, 640],
-                    )}
-                    sizes="(min-width: 1024px) 22vw, 45vw"
-                    alt={item.featuredImage!.altText || item.title}
-                    fetchPriority="high"
-                    className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"
-                  />
-                  <span className="absolute right-2.5 bottom-2.5 left-2.5 truncate rounded-full bg-white/92 px-3 py-1 text-[11px] font-medium text-ink backdrop-blur-xs">
-                    {item.title}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          ) : null}
-        </div>
-      </section>
+      <HomeHero hero={hero} />
 
       {/* Bandeau de réassurance minimaliste */}
       <section className="border-b border-border bg-white">
