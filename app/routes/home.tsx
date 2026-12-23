@@ -228,29 +228,6 @@ export default function HomePage({loaderData}: Route.ComponentProps) {
     <div>
       <HomeHero hero={hero} />
 
-      {/* Bandeau de réassurance minimaliste */}
-      <section className="border-b border-border bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 py-7 sm:grid-cols-3 sm:px-6 lg:gap-8 lg:px-8">
-          {STORE_CONFIG.pillars.map((pillar, idx) => (
-            <div key={pillar.title} className="flex items-start gap-3">
-              <span
-                className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${
-                  idx % 2 === 0 ? 'bg-prime-blue' : 'bg-prime-yellow'
-                }`}
-              />
-              <div>
-                <h2 className="font-display text-sm font-semibold text-ink">
-                  {pillar.title}
-                </h2>
-                <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
-                  {pillar.description}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* Grille des Collections */}
       {collections.length > 0 ? (
         <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
@@ -398,6 +375,29 @@ export default function HomePage({loaderData}: Route.ComponentProps) {
               Parcourir tout
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* Bandeau de réassurance minimaliste */}
+      <section className="border-t border-border bg-white">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 py-8 sm:grid-cols-3 sm:px-6 lg:gap-8 lg:px-8">
+          {STORE_CONFIG.pillars.map((pillar, idx) => (
+            <div key={pillar.title} className="flex items-start gap-3">
+              <span
+                className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${
+                  idx % 2 === 0 ? 'bg-prime-blue' : 'bg-prime-yellow'
+                }`}
+              />
+              <div>
+                <h2 className="font-display text-sm font-semibold text-ink">
+                  {pillar.title}
+                </h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
+                  {pillar.description}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
     </div>
