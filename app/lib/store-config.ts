@@ -27,10 +27,6 @@ export const STORE_CONFIG = {
       title: 'Paiement sécurisé',
       description: 'Transactions chiffrées via le checkout officiel Shopify.',
     },
-    {
-      title: 'Retours simplifiés',
-      description: 'Accompagnement client clair et droit de rétractation garanti.',
-    },
   ],
   featuredCollectionHandles: [
     'jouets',

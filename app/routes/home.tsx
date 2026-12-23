@@ -227,7 +227,7 @@ export default function HomePage({loaderData}: Route.ComponentProps) {
 
       {/* Bandeau de réassurance minimaliste */}
       <section className="border-b border-border bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-7 sm:px-6 lg:grid-cols-4 lg:gap-8 lg:px-8">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 py-7 sm:grid-cols-3 sm:px-6 lg:gap-8 lg:px-8">
           {STORE_CONFIG.pillars.map((pillar, idx) => (
             <div key={pillar.title} className="flex items-start gap-3">
               <span
