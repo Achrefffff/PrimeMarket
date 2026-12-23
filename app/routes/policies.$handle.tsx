@@ -1,6 +1,7 @@
 import {gql} from '@shopify/hydrogen';
 import {Link} from 'react-router';
 import type {Route} from './+types/policies.$handle';
+import {formatPolicyTitle} from '~/lib/format';
 import {storefrontContext} from '~/lib/server-context';
 import {STORE_CONFIG} from '~/lib/store-config';
 
@@ -38,7 +39,7 @@ const SHOP_POLICIES_DETAIL_QUERY = gql(`
 export const meta: Route.MetaFunction = ({data}) => [
   {
     title: data?.policy
-      ? `${data.policy.title} — ${STORE_CONFIG.brandName}`
+      ? `${formatPolicyTitle(data.policy.handle, data.policy.title)} — ${STORE_CONFIG.brandName}`
       : `Politique introuvable — ${STORE_CONFIG.brandName}`,
   },
 ];
@@ -72,7 +73,7 @@ export default function PolicyDetailPage({loaderData}: Route.ComponentProps) {
         ← Toutes les politiques
       </Link>
       <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink">
-        {loaderData.policy.title}
+        {formatPolicyTitle(loaderData.policy.handle, loaderData.policy.title)}
       </h1>
       <div
         className="pm-prose mt-6"

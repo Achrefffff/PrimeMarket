@@ -1,5 +1,6 @@
 import {getStandardRoute} from '@shopify/hydrogen';
 import {Link} from 'react-router';
+import {formatPolicyTitle} from '~/lib/format';
 import {routeTemplates} from '~/lib/routes';
 import {STORE_CONFIG} from '~/lib/store-config';
 import type {NavCollection} from './SiteHeader';
@@ -114,7 +115,7 @@ export function SiteFooter({
                     })}
                     className="inline-flex min-h-10 items-center text-sm text-ink-secondary transition-colors hover:text-prime-blue-text"
                   >
-                    {policy.title}
+                    {formatPolicyTitle(policy.handle, policy.title)}
                   </Link>
                 </li>
               ))}

@@ -1,6 +1,7 @@
 import {getStandardRoute, gql} from '@shopify/hydrogen';
 import {Link} from 'react-router';
 import type {Route} from './+types/policies._index';
+import {formatPolicyTitle} from '~/lib/format';
 import {routeTemplates} from '~/lib/routes';
 import {storefrontContext} from '~/lib/server-context';
 import {STORE_CONFIG} from '~/lib/store-config';
@@ -73,7 +74,7 @@ export default function PoliciesIndexPage({loaderData}: Route.ComponentProps) {
                 })}
                 className="flex min-h-14 items-center justify-between px-5 text-sm font-medium text-ink transition-colors hover:bg-surface-subtle hover:text-prime-blue-text"
               >
-                <span>{policy.title}</span>
+                <span>{formatPolicyTitle(policy.handle, policy.title)}</span>
                 <span aria-hidden="true">→</span>
               </Link>
             </li>

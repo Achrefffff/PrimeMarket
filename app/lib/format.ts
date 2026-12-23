@@ -53,3 +53,14 @@ export function cleanVendor(vendor: string | null | undefined): string | null {
   if (!cleaned || cleaned.toLowerCase() === 'prime market') return null;
   return cleaned;
 }
+
+const FRENCH_POLICY_TITLES: Record<string, string> = {
+  'privacy-policy': 'Politique de confidentialité',
+  'refund-policy': 'Politique de remboursement',
+  'shipping-policy': 'Politique d’expédition',
+  'terms-of-service': 'Conditions générales de vente',
+};
+
+export function formatPolicyTitle(handle: string, fallbackTitle: string): string {
+  return FRENCH_POLICY_TITLES[handle] ?? fallbackTitle;
+}
