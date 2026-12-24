@@ -71,7 +71,7 @@ export function HomeHero({hero}: HomeHeroProps) {
   return (
     <section
       className={`relative w-full overflow-hidden border-b border-border ${
-        hasPhoto ? 'bg-[#f4efe9]' : 'bg-ink'
+        hasPhoto ? 'bg-[#edf5fb]' : 'bg-ink'
       }`}
     >
       {/* Photo plein écran (desktop + mobile) ou fond de marque de secours */}
@@ -106,11 +106,11 @@ export function HomeHero({hero}: HomeHeroProps) {
         </div>
       )}
 
-      {/* Voile de lisibilité lumineux (garde la photo éclatante à droite tout en garantissant un contraste AAA sur le texte) */}
+      {/* Voile de lisibilité très léger (laisse le studio blanc/bleu 100 % net à droite) */}
       {hasPhoto ? (
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-white/95 via-white/75 via-45% to-white/10 md:bg-gradient-to-r md:from-white/92 md:via-white/60 md:via-48% md:to-transparent"
+          className="absolute inset-0 bg-gradient-to-t from-white/95 via-white/75 via-45% to-transparent md:bg-gradient-to-r md:from-white/60 md:via-white/20 md:via-45% md:to-transparent"
         />
       ) : (
         <div
