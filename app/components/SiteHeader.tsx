@@ -27,8 +27,6 @@ export function SiteHeader({collections}: SiteHeaderProps) {
   const mobileMenuRef = useRef<HTMLDialogElement>(null);
   const pointerDownOnBackdrop = useRef(false);
 
-  const navCollections = collections.slice(0, 5);
-
   return (
     <>
       <a
@@ -45,11 +43,12 @@ export function SiteHeader({collections}: SiteHeaderProps) {
         </div>
       </div>
 
-      {/* Header sticky Minimaliste Premium */}
-      <header className="sticky top-0 z-30 border-b border-border bg-white/92 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      {/* Header sticky — Style Market Moderne (Recherche centrale + Barre 8 univers) */}
+      <header className="sticky top-0 z-30 border-b border-border bg-white/95 backdrop-blur-md">
+        {/* Ligne 1 : Logo · Barre de recherche · Compte & Panier */}
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:h-[68px] sm:px-6 lg:gap-6 lg:px-8">
           {/* Gauche Mobile : Burger / Desktop : Logo lockup */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={openMobileMenu}
@@ -87,7 +86,7 @@ export function SiteHeader({collections}: SiteHeaderProps) {
             </Link>
           </div>
 
-          {/* Centre Mobile : Logo compact / Desktop : Liens collections */}
+          {/* Centre Mobile : Logo compact */}
           <Link
             to="/"
             aria-label="Prime Market — Accueil"
@@ -102,48 +101,51 @@ export function SiteHeader({collections}: SiteHeaderProps) {
             />
           </Link>
 
-          <nav
-            aria-label="Navigation principale"
-            className="hidden items-center gap-1 lg:flex"
-          >
-            <NavLink
-              to="/collections"
-              end
-              className={({isActive}) =>
-                `inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-prime-blue-soft text-prime-blue-text'
-                    : 'text-ink-secondary hover:bg-surface-subtle hover:text-ink'
-                }`
+          {/* Centre Desktop : Vraie barre de recherche pilule */}
+          <a
+            href="/search"
+            onClick={(e) => {
+              if (
+                e.button !== 0 ||
+                e.metaKey ||
+                e.ctrlKey ||
+                e.shiftKey ||
+                e.altKey
+              ) {
+                return;
               }
-            >
-              Catalogue
-            </NavLink>
-            {navCollections.map((col) => {
-              const href = getStandardRoute(routeTemplates, 'collection', {
-                collectionHandle: col.handle,
-              });
-              return (
-                <NavLink
-                  key={col.id}
-                  to={href}
-                  prefetch="intent"
-                  className={({isActive}) =>
-                    `inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-medium transition-colors ${
-                      isActive
-                        ? 'bg-prime-blue-soft text-prime-blue-text'
-                        : 'text-ink-secondary hover:bg-surface-subtle hover:text-ink'
-                    }`
-                  }
-                >
-                  {col.title}
-                </NavLink>
-              );
-            })}
-          </nav>
+              e.preventDefault();
+              openSearchDialog();
+            }}
+            aria-label="Rechercher un produit"
+            className="group hidden h-11 flex-1 items-center justify-between rounded-full border border-border-strong bg-surface-subtle/80 pr-1.5 pl-4 text-sm text-ink-muted transition-all hover:border-prime-blue hover:bg-white lg:flex lg:max-w-xl"
+          >
+            <span className="flex items-center gap-2.5 truncate">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.75}
+                className="h-4 w-4 shrink-0 text-ink-muted transition-colors group-hover:text-prime-blue-text"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z"
+                />
+              </svg>
+              <span className="truncate">
+                Rechercher un squishy, parfum, valise, cuisine…
+              </span>
+            </span>
+            <span className="inline-flex h-8 shrink-0 items-center rounded-full bg-prime-blue-soft px-3.5 text-xs font-semibold text-prime-blue-text transition-colors group-hover:bg-prime-blue group-hover:text-white">
+              Rechercher
+            </span>
+          </a>
 
-          {/* Droite : Recherche + Compte + Panier */}
-          <div className="flex items-center gap-1">
+          {/* Droite : Recherche mobile + Compte + Panier */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <a
               href="/search"
               onClick={(e) => {
@@ -160,7 +162,7 @@ export function SiteHeader({collections}: SiteHeaderProps) {
                 openSearchDialog();
               }}
               aria-label="Rechercher un produit"
-              className="flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-subtle"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-subtle lg:hidden"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -181,7 +183,7 @@ export function SiteHeader({collections}: SiteHeaderProps) {
             <Link
               to="/account"
               aria-label="Mon compte"
-              className="hidden h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-subtle sm:flex"
+              className="hidden min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surface-subtle sm:inline-flex"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -197,6 +199,7 @@ export function SiteHeader({collections}: SiteHeaderProps) {
                   d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"
                 />
               </svg>
+              <span className="hidden xl:inline">Compte</span>
             </Link>
 
             <a
@@ -215,7 +218,7 @@ export function SiteHeader({collections}: SiteHeaderProps) {
                 openCartDrawer();
               }}
               aria-label={`Ouvrir le panier (${totalQuantity} article${totalQuantity > 1 ? 's' : ''})`}
-              className="relative flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-subtle"
+              className="relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full text-ink transition-colors hover:bg-surface-subtle lg:bg-ink lg:px-4 lg:text-white lg:hover:bg-prime-blue-text"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -231,13 +234,66 @@ export function SiteHeader({collections}: SiteHeaderProps) {
                   d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z"
                 />
               </svg>
+              <span className="hidden text-sm font-semibold lg:inline">
+                Panier
+              </span>
               {totalQuantity > 0 ? (
-                <span className="absolute top-1 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-prime-yellow px-1 text-[11px] font-bold text-ink tabular-nums shadow-xs">
+                <span className="absolute top-1 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-prime-yellow px-1.5 text-[11px] font-bold text-ink tabular-nums shadow-xs lg:static">
                   {totalQuantity > 99 ? '99+' : totalQuantity}
                 </span>
               ) : null}
             </a>
           </div>
+        </div>
+
+        {/* Ligne 2 Desktop : Toutes les 8 collections en accès direct */}
+        <div className="hidden border-t border-border/70 bg-white lg:block">
+          <nav
+            aria-label="Navigation principale"
+            className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-6 py-1.5 lg:px-8"
+          >
+            <NavLink
+              to="/collections"
+              end
+              className={({isActive}) =>
+                `inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${
+                  isActive
+                    ? 'bg-ink text-white'
+                    : 'bg-surface-subtle text-ink hover:bg-prime-blue-soft hover:text-prime-blue-text'
+                }`
+              }
+            >
+              Tout voir
+            </NavLink>
+            {collections.map((col) => {
+              const href = getStandardRoute(routeTemplates, 'collection', {
+                collectionHandle: col.handle,
+              });
+              const isSquishies = col.handle === 'squishies';
+              return (
+                <NavLink
+                  key={col.id}
+                  to={href}
+                  prefetch="intent"
+                  className={({isActive}) =>
+                    `inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors ${
+                      isActive
+                        ? 'bg-prime-blue-soft font-semibold text-prime-blue-text'
+                        : 'text-ink-secondary hover:bg-surface-subtle hover:text-ink'
+                    }`
+                  }
+                >
+                  {isSquishies ? (
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 rounded-full bg-prime-yellow"
+                    />
+                  ) : null}
+                  {col.title}
+                </NavLink>
+              );
+            })}
+          </nav>
         </div>
       </header>
 

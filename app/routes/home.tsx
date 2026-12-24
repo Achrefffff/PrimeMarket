@@ -414,7 +414,8 @@ export default function HomePage({loaderData}: Route.ComponentProps) {
 
       {/* Grille des Collections */}
       {collections.length > 0 ? (
-        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
+        <section className="border-b border-border bg-[#F4F7FB]">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
           <div className="flex items-end justify-between gap-4">
             <div>
               <p className="text-[11px] font-semibold tracking-[0.14em] text-prime-blue-text uppercase sm:text-xs">
@@ -505,6 +506,7 @@ export default function HomePage({loaderData}: Route.ComponentProps) {
                 );
               });
             })()}
+          </div>
           </div>
         </section>
       ) : null}

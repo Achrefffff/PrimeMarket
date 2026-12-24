@@ -70,8 +70,8 @@ export function HomeHero({hero}: HomeHeroProps) {
 
   return (
     <section
-      className={`relative w-full overflow-hidden border-b border-border ${
-        hasPhoto ? 'bg-[#edf5fb]' : 'bg-ink'
+      className={`relative w-full overflow-hidden ${
+        hasPhoto ? 'bg-[#F4F7FB]' : 'border-b border-border bg-ink'
       }`}
     >
       {/* Photo plein écran (desktop + mobile) ou fond de marque de secours */}
@@ -106,16 +106,22 @@ export function HomeHero({hero}: HomeHeroProps) {
         </div>
       )}
 
-      {/* Voile de lisibilité très léger (laisse le studio blanc/bleu 100 % net à droite) */}
+      {/* Voile de lisibilité + transition douce vers la section #F4F7FB */}
       {hasPhoto ? (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-white/95 via-white/75 via-45% to-transparent md:bg-gradient-to-r md:from-white/60 md:via-white/20 md:via-45% md:to-transparent"
-        />
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#F4F7FB]/95 via-[#F4F7FB]/70 via-45% to-transparent md:bg-gradient-to-r md:from-white/60 md:via-white/20 md:via-45% md:to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#F4F7FB] via-[#F4F7FB]/50 to-transparent sm:h-28"
+          />
+        </>
       ) : (
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/60 to-transparent"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/60 to-transparent"
         />
       )}
 
