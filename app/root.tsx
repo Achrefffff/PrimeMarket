@@ -139,26 +139,43 @@ export const middleware: Route.MiddlewareFunction[] = [
     context.set(readonlySessionContext, sessionBundle.readonly);
     context.set(customerSessionContext, customerSession);
 
-    const shopifyRoute = customerAccountHandlers
-      ? handleShopifyRoutes({
-          request,
-          requestContext,
-          storefrontClient,
-          routeTemplates,
-          sessionManager: sessionBundle.writable,
-          handlers: [
-            cartHandlers,
-            predictiveSearchHandlers,
-            customerAccountHandlers,
-          ],
-        })
-      : handleShopifyRoutes({
-          request,
-          requestContext,
-          storefrontClient,
-          routeTemplates,
-          handlers: [cartHandlers, predictiveSearchHandlers],
-        });
+    const reqUrl = new URL(request.url);
+    const isHttps =
+      reqUrl.protocol === 'https:' ||
+      request.headers.get('x-forwarded-proto') === 'https';
+
+    if (
+      !isHttps &&
+      /^\/account\/(login|logout|authorize|refresh)(\/|$)/.test(reqUrl.pathname)
+    ) {
+      return new Response(null, {
+        status: 302,
+        headers: {Location: '/account'},
+      });
+    }
+
+    const shopifyRoute =
+      customerAccountHandlers && isHttps
+        ? handleShopifyRoutes({
+            request,
+            requestContext,
+            storefrontClient,
+            routeTemplates,
+            sessionManager: sessionBundle.writable,
+            handlers: [
+              cartHandlers,
+              predictiveSearchHandlers,
+              customerAccountHandlers,
+            ],
+          })
+        : handleShopifyRoutes({
+            request,
+            requestContext,
+            storefrontClient,
+            routeTemplates,
+            sessionManager: sessionBundle.writable,
+            handlers: [cartHandlers, predictiveSearchHandlers],
+          });
 
     if (shopifyRoute) {
       return shopifyRoute;

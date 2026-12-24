@@ -45,7 +45,12 @@ export async function loader({context, request}: Route.LoaderArgs) {
   const readonlySession = context.get(readonlySessionContext);
   const customerSession = context.get(customerSessionContext);
 
-  if (!customerSession || !env.SHOP_ID) {
+  const url = new URL(request.url);
+  const isHttps =
+    url.protocol === 'https:' ||
+    request.headers.get('x-forwarded-proto') === 'https';
+
+  if (!customerSession || !env.SHOP_ID || !isHttps) {
     return {
       configured: false as const,
       signedIn: false as const,
@@ -71,7 +76,6 @@ export async function loader({context, request}: Route.LoaderArgs) {
     readonlySession,
     requestContext,
   );
-  const url = new URL(request.url);
   if (!accessToken) {
     if (url.searchParams.get('refreshed') !== '1') {
       throw redirect('/account/refresh?return_to=/account?refreshed=1');
@@ -156,8 +160,10 @@ export default function AccountPage({loaderData}: Route.ComponentProps) {
             </a>
           </div>
         ) : (
-          <p className="mt-6 rounded-2xl border border-border bg-surface-subtle p-4 text-xs text-ink-muted">
-            La connexion client sera active dès le déploiement HTTPS sur Oxygen.
+          <p className="mt-6 rounded-2xl border border-border bg-surface-subtle p-4 text-xs leading-relaxed text-ink-secondary">
+            La connexion au compte client Shopify nécessite une adresse sécurisée{' '}
+            <strong>HTTPS</strong> : elle s’activera automatiquement dès la mise
+            en ligne sur Shopify Oxygen.
           </p>
         )}
 
