@@ -18,7 +18,7 @@ const ALL_COLLECTIONS_QUERY = gql(`
           url
           altText
         }
-        products(first: 1) {
+        products(first: 4) {
           nodes {
             featuredImage {
               url
@@ -79,59 +79,73 @@ export default function CollectionsIndexPage({
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-        {loaderData.collections.map((col) => {
-          const cover =
-            col.image ?? col.products.nodes[0]?.featuredImage ?? null;
-          const href = getStandardRoute(routeTemplates, 'collection', {
-            collectionHandle: col.handle,
-          });
+        {(() => {
+          const usedCoverUrls = new Set<string>();
+          return loaderData.collections.map((col) => {
+            let cover = col.image ?? null;
+            if (!cover) {
+              const uniqueProd = col.products.nodes.find(
+                (p) =>
+                  p.featuredImage?.url &&
+                  !usedCoverUrls.has(p.featuredImage.url),
+              );
+              cover =
+                uniqueProd?.featuredImage ??
+                col.products.nodes[0]?.featuredImage ??
+                null;
+            }
+            if (cover?.url) usedCoverUrls.add(cover.url);
+            const href = getStandardRoute(routeTemplates, 'collection', {
+              collectionHandle: col.handle,
+            });
 
-          return (
-            <Link
-              key={col.id}
-              to={href}
-              prefetch="intent"
-              className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-white transition-[border-color,box-shadow] duration-300 hover:border-border-strong hover:shadow-[var(--shadow-card-hover)]"
-            >
-              <div className="aspect-[16/11] w-full overflow-hidden bg-surface-subtle p-6">
-                {cover?.url ? (
-                  <img
-                    src={shopifyImageUrl(cover.url, 640)}
-                    srcSet={shopifyImageSrcSet(cover.url, [320, 640, 960])}
-                    sizes="(min-width: 1024px) 32vw, (min-width: 640px) 48vw, 94vw"
-                    alt={cover.altText || col.title}
-                    loading="lazy"
-                    className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center">
+            return (
+              <Link
+                key={col.id}
+                to={href}
+                prefetch="intent"
+                className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-white transition-[border-color,box-shadow] duration-300 hover:border-border-strong hover:shadow-[var(--shadow-card-hover)]"
+              >
+                <div className="aspect-[16/11] w-full overflow-hidden bg-surface-subtle p-6">
+                  {cover?.url ? (
                     <img
-                      src="/images/logo-mark.png"
-                      alt=""
-                      aria-hidden="true"
-                      className="h-14 w-14 opacity-30"
+                      src={shopifyImageUrl(cover.url, 640)}
+                      srcSet={shopifyImageSrcSet(cover.url, [320, 640, 960])}
+                      sizes="(min-width: 1024px) 32vw, (min-width: 640px) 48vw, 94vw"
+                      alt={cover.altText || col.title}
+                      loading="lazy"
+                      className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"
                     />
-                  </div>
-                )}
-              </div>
-              <div className="flex flex-1 flex-col justify-between p-5">
-                <div>
-                  <h2 className="font-display text-lg font-semibold text-ink group-hover:text-prime-blue-text">
-                    {col.title}
-                  </h2>
-                  {col.description ? (
-                    <p className="mt-1.5 line-clamp-2 text-sm text-ink-secondary">
-                      {col.description}
-                    </p>
-                  ) : null}
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center">
+                      <img
+                        src="/images/logo-mark.png"
+                        alt=""
+                        aria-hidden="true"
+                        className="h-14 w-14 opacity-30"
+                      />
+                    </div>
+                  )}
                 </div>
-                <span className="mt-4 inline-flex items-center text-sm font-semibold text-prime-blue-text">
-                  Découvrir →
-                </span>
-              </div>
-            </Link>
-          );
-        })}
+                <div className="flex flex-1 flex-col justify-between p-5">
+                  <div>
+                    <h2 className="font-display text-lg font-semibold text-ink group-hover:text-prime-blue-text">
+                      {col.title}
+                    </h2>
+                    {col.description ? (
+                      <p className="mt-1.5 line-clamp-2 text-sm text-ink-secondary">
+                        {col.description}
+                      </p>
+                    ) : null}
+                  </div>
+                  <span className="mt-4 inline-flex items-center text-sm font-semibold text-prime-blue-text">
+                    Découvrir →
+                  </span>
+                </div>
+              </Link>
+            );
+          });
+        })()}
       </div>
     </div>
   );

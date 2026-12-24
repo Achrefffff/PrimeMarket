@@ -433,62 +433,78 @@ export default function HomePage({loaderData}: Route.ComponentProps) {
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
-            {collections.map((col) => {
-              const cover =
-                col.image ?? col.products.nodes[0]?.featuredImage ?? null;
-              const href = getStandardRoute(routeTemplates, 'collection', {
-                collectionHandle: col.handle,
-              });
-              const isToys = col.handle === 'jouets';
+            {(() => {
+              const usedCoverUrls = new Set<string>();
+              return collections.map((col) => {
+                let cover = col.image ?? null;
+                if (!cover) {
+                  const uniqueProd = col.products.nodes.find(
+                    (p) =>
+                      p.featuredImage?.url &&
+                      !usedCoverUrls.has(p.featuredImage.url),
+                  );
+                  cover =
+                    uniqueProd?.featuredImage ??
+                    col.products.nodes[0]?.featuredImage ??
+                    null;
+                }
+                if (cover?.url) usedCoverUrls.add(cover.url);
+                const href = getStandardRoute(routeTemplates, 'collection', {
+                  collectionHandle: col.handle,
+                });
+                const isToys = col.handle === 'jouets';
 
-              return (
-                <Link
-                  key={col.id}
-                  to={href}
-                  prefetch="intent"
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-white transition-[border-color,box-shadow] duration-300 hover:border-border-strong hover:shadow-[var(--shadow-card-hover)]"
-                >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-subtle p-4">
-                    {cover?.url ? (
-                      <img
-                        src={shopifyImageUrl(cover.url, 480)}
-                        srcSet={shopifyImageSrcSet(cover.url, [240, 480, 720])}
-                        sizes="(min-width: 1024px) 24vw, (min-width: 640px) 32vw, 46vw"
-                        alt={cover.altText || col.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center">
+                return (
+                  <Link
+                    key={col.id}
+                    to={href}
+                    prefetch="intent"
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-white transition-[border-color,box-shadow] duration-300 hover:border-border-strong hover:shadow-[var(--shadow-card-hover)]"
+                  >
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-subtle p-4">
+                      {cover?.url ? (
                         <img
-                          src="/images/logo-mark.png"
-                          alt=""
-                          aria-hidden="true"
-                          className="h-12 w-12 opacity-30"
+                          src={shopifyImageUrl(cover.url, 480)}
+                          srcSet={shopifyImageSrcSet(cover.url, [
+                            240, 480, 720,
+                          ])}
+                          sizes="(min-width: 1024px) 24vw, (min-width: 640px) 32vw, 46vw"
+                          alt={cover.altText || col.title}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"
                         />
-                      </div>
-                    )}
-                    {isToys ? (
-                      <span className="absolute top-2.5 left-2.5 rounded-full bg-prime-yellow px-2.5 py-0.5 text-[11px] font-semibold text-ink">
-                        Enfants
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center">
+                          <img
+                            src="/images/logo-mark.png"
+                            alt=""
+                            aria-hidden="true"
+                            className="h-12 w-12 opacity-30"
+                          />
+                        </div>
+                      )}
+                      {isToys ? (
+                        <span className="absolute top-2.5 left-2.5 rounded-full bg-prime-yellow px-2.5 py-0.5 text-[11px] font-semibold text-ink">
+                          Enfants
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="flex items-center justify-between gap-2 px-4 py-3.5">
+                      <h3 className="font-display text-sm font-semibold text-ink group-hover:text-prime-blue-text sm:text-[15px]">
+                        {col.title}
+                      </h3>
+                      <span
+                        aria-hidden="true"
+                        className="text-sm text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-prime-blue-text"
+                      >
+                        →
                       </span>
-                    ) : null}
-                  </div>
-                  <div className="flex items-center justify-between gap-2 px-4 py-3.5">
-                    <h3 className="font-display text-sm font-semibold text-ink group-hover:text-prime-blue-text sm:text-[15px]">
-                      {col.title}
-                    </h3>
-                    <span
-                      aria-hidden="true"
-                      className="text-sm text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-prime-blue-text"
-                    >
-                      →
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
+                    </div>
+                  </Link>
+                );
+              });
+            })()}
           </div>
         </section>
       ) : null}
