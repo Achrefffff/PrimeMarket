@@ -65,7 +65,7 @@ const HOME_QUERY = gql(`
         }
       }
     }
-    collections(first: 10) {
+    collections(first: 30) {
       nodes {
         id
         handle
@@ -269,8 +269,9 @@ export async function loader({context}: Route.LoaderArgs) {
   const storefront = context.get(storefrontContext);
   const {data} = await storefront.graphql(HOME_QUERY);
 
+  const subHandles = new Set<string>(STORE_CONFIG.squishySubCollectionHandles);
   const rawCollections = (data?.collections?.nodes ?? []).filter(
-    (c) => c.handle !== 'frontpage',
+    (c) => c.handle !== 'frontpage' && !subHandles.has(c.handle),
   );
   const orderIndex = new Map<string, number>(
     STORE_CONFIG.featuredCollectionHandles.map((h, idx) => [h, idx]),

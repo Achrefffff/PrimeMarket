@@ -8,7 +8,7 @@ import {STORE_CONFIG} from '~/lib/store-config';
 
 const ALL_COLLECTIONS_QUERY = gql(`
   query AllCollectionsDirectory {
-    collections(first: 24) {
+    collections(first: 30) {
       nodes {
         id
         handle
@@ -44,8 +44,9 @@ export async function loader({context}: Route.LoaderArgs) {
   const storefront = context.get(storefrontContext);
   const {data} = await storefront.graphql(ALL_COLLECTIONS_QUERY);
 
+  const subHandles = new Set<string>(STORE_CONFIG.squishySubCollectionHandles);
   const raw = (data?.collections?.nodes ?? []).filter(
-    (c) => c.handle !== 'frontpage',
+    (c) => c.handle !== 'frontpage' && !subHandles.has(c.handle),
   );
   const orderIndex = new Map<string, number>(
     STORE_CONFIG.featuredCollectionHandles.map((h, idx) => [h, idx]),

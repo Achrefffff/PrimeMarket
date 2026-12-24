@@ -39,6 +39,13 @@ const COLLECTION_QUERY = gql(`
         currencyCode
       }
     }
+    allCollections: collections(first: 30) {
+      nodes {
+        id
+        handle
+        title
+      }
+    }
     collection(handle: $handle) {
       id
       handle
@@ -172,9 +179,17 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
     throw new Response('Collection introuvable', {status: 404});
   }
 
+  const subOrder = new Map<string, number>(
+    STORE_CONFIG.squishySubCollectionHandles.map((h, i) => [h, i]),
+  );
+  const squishySubCollections = (data.allCollections?.nodes ?? [])
+    .filter((c) => subOrder.has(c.handle))
+    .sort((a, b) => (subOrder.get(a.handle) ?? 99) - (subOrder.get(b.handle) ?? 99));
+
   return {
     origin: url.origin,
     collection: data.collection,
+    squishySubCollections,
     products: data.collection.products.nodes,
     pageInfo: data.collection.products.pageInfo,
     availableFilters: data.collection.products.filters as AvailableFilter[],
@@ -246,6 +261,7 @@ export default function CollectionRoute({loaderData}: Route.ComponentProps) {
       >
         <CollectionContent
           collection={collection}
+          squishySubCollections={loaderData.squishySubCollections}
           products={products}
           availableFilters={loaderData.availableFilters}
           pageInfo={loaderData.pageInfo}
@@ -288,11 +304,13 @@ function requestFormSubmit(
 
 function CollectionContent({
   collection,
+  squishySubCollections,
   products,
   availableFilters,
   pageInfo,
 }: {
   collection: {id: string; handle: string; title: string; description: string};
+  squishySubCollections: Array<{id: string; handle: string; title: string}>;
   products: ProductCardData[];
   availableFilters: AvailableFilter[];
   pageInfo: {hasNextPage: boolean; endCursor?: string | null};
@@ -306,6 +324,15 @@ function CollectionContent({
   const collectionPath = getStandardRoute(routeTemplates, 'collection', {
     collectionHandle: collection.handle,
   });
+
+  const isSquishySub = squishySubCollections.some(
+    (s) => s.handle === collection.handle,
+  );
+  const showSquishyNav =
+    squishySubCollections.length > 0 &&
+    (collection.handle === 'squishies' ||
+      collection.handle === 'jouets' ||
+      isSquishySub);
 
   const listFilters = availableFilters.filter((f) => f.type === 'LIST');
 
@@ -346,6 +373,21 @@ function CollectionContent({
               Collections
             </Link>
           </li>
+          {isSquishySub ? (
+            <>
+              <li aria-hidden="true">/</li>
+              <li>
+                <Link
+                  to={getStandardRoute(routeTemplates, 'collection', {
+                    collectionHandle: 'squishies',
+                  })}
+                  className="hover:text-prime-blue-text"
+                >
+                  Squishies
+                </Link>
+              </li>
+            </>
+          ) : null}
           <li aria-hidden="true">/</li>
           <li aria-current="page" className="font-medium text-ink">
             {collection.title}
@@ -362,6 +404,49 @@ function CollectionContent({
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-secondary sm:text-base">
             {collection.description}
           </p>
+        ) : null}
+
+        {/* Sous-catégories Squishies cliquables */}
+        {showSquishyNav ? (
+          <nav
+            aria-label="Catégories Squishies"
+            className="mt-5 flex flex-wrap items-center gap-2"
+          >
+            <Link
+              to={getStandardRoute(routeTemplates, 'collection', {
+                collectionHandle: 'squishies',
+              })}
+              prefetch="intent"
+              aria-current={collection.handle === 'squishies' ? 'page' : undefined}
+              className={`inline-flex min-h-11 items-center rounded-full border px-4 text-xs font-semibold transition-colors sm:text-sm ${
+                collection.handle === 'squishies'
+                  ? 'border-ink bg-ink text-white'
+                  : 'border-prime-yellow bg-prime-yellow/25 text-ink hover:bg-prime-yellow'
+              }`}
+            >
+              Tous les Squishies
+            </Link>
+            {squishySubCollections.map((sub) => {
+              const active = sub.handle === collection.handle;
+              return (
+                <Link
+                  key={sub.id}
+                  to={getStandardRoute(routeTemplates, 'collection', {
+                    collectionHandle: sub.handle,
+                  })}
+                  prefetch="intent"
+                  aria-current={active ? 'page' : undefined}
+                  className={`inline-flex min-h-11 items-center rounded-full border px-4 text-xs font-medium transition-colors sm:text-sm ${
+                    active
+                      ? 'border-ink bg-ink text-white'
+                      : 'border-border bg-white text-ink-secondary hover:border-prime-blue-text hover:text-prime-blue-text'
+                  }`}
+                >
+                  {sub.title}
+                </Link>
+              );
+            })}
+          </nav>
         ) : null}
       </div>
 

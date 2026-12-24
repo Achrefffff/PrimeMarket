@@ -42,6 +42,7 @@ export const STORE_CONFIG = {
     },
   ],
   featuredCollectionHandles: [
+    'squishies',
     'jouets',
     'parfums-beaute',
     'maison-rangement',
@@ -49,5 +50,14 @@ export const STORE_CONFIG = {
     'fete-loisirs',
     'voyage-quotidien',
     'hygiene-essentiels',
+  ],
+  squishySubCollectionHandles: [
+    'mystery-dumplings',
+    'crispy-et-craquants',
+    'gourmandises-et-fruits',
+    'animaux-kawaii',
+    'squishies-xxl',
+    'fun-et-rigolos',
+    'noel-et-cadeaux',
   ],
 } as const;
