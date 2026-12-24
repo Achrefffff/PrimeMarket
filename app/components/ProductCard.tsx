@@ -203,9 +203,9 @@ export function ProductCard({
                   {...register('add')}
                   disabled={adding}
                   aria-busy={adding}
-                  className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-border-strong bg-white px-4 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white disabled:opacity-50"
+                  className="flex min-h-11 w-full items-center justify-center rounded-full border border-border-strong bg-white px-3 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white disabled:opacity-50"
                 >
-                  {adding ? 'Ajout…' : '+ Ajouter'}
+                  {adding ? 'Ajout…' : 'Ajouter au panier'}
                 </button>
               </form>
             )}
