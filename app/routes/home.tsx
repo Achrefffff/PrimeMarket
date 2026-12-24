@@ -3,6 +3,7 @@ import {Link} from 'react-router';
 import type {Route} from './+types/home';
 import {HomeHero, type HomeHeroData} from '~/components/HomeHero';
 import {ProductCard} from '~/components/ProductCard';
+import {TikTokSection} from '~/components/TikTokSection';
 import {shopifyImageSrcSet, shopifyImageUrl} from '~/lib/format';
 import {routeTemplates} from '~/lib/routes';
 import {storefrontContext} from '~/lib/server-context';
@@ -80,6 +81,106 @@ const HOME_QUERY = gql(`
               url
               altText
             }
+          }
+        }
+      }
+    }
+    tiktokCollection: collection(handle: "vu-sur-tiktok") {
+      products(first: 4) {
+        nodes {
+          id
+          handle
+          title
+          vendor
+          availableForSale
+          options(first: 3) {
+            optionValues {
+              name
+            }
+          }
+          featuredImage {
+            url
+            altText
+            width
+            height
+          }
+          priceRange {
+            minVariantPrice {
+              amount
+              currencyCode
+            }
+            maxVariantPrice {
+              amount
+              currencyCode
+            }
+          }
+          compareAtPriceRange {
+            minVariantPrice {
+              amount
+              currencyCode
+            }
+          }
+          selectedOrFirstAvailableVariant {
+            id
+            title
+            availableForSale
+            price {
+              amount
+              currencyCode
+            }
+            compareAtPrice {
+              amount
+              currencyCode
+            }
+          }
+        }
+      }
+    }
+    trendingProducts: products(first: 8, sortKey: BEST_SELLING) {
+      nodes {
+        id
+        handle
+        title
+        vendor
+        availableForSale
+        options(first: 3) {
+          optionValues {
+            name
+          }
+        }
+        featuredImage {
+          url
+          altText
+          width
+          height
+        }
+        priceRange {
+          minVariantPrice {
+            amount
+            currencyCode
+          }
+          maxVariantPrice {
+            amount
+            currencyCode
+          }
+        }
+        compareAtPriceRange {
+          minVariantPrice {
+            amount
+            currencyCode
+          }
+        }
+        selectedOrFirstAvailableVariant {
+          id
+          title
+          availableForSale
+          price {
+            amount
+            currencyCode
+          }
+          compareAtPrice {
+            amount
+            currencyCode
           }
         }
       }
@@ -181,6 +282,18 @@ export async function loader({context}: Route.LoaderArgs) {
   });
 
   const products = data?.products?.nodes ?? [];
+  const newestIds = new Set(products.slice(0, 4).map((p) => p.id));
+  const tiktokFromCol = data?.tiktokCollection?.products?.nodes ?? [];
+  const fallbackTrending = (data?.trendingProducts?.nodes ?? []).filter(
+    (p) => !newestIds.has(p.id),
+  );
+  const tiktokProducts =
+    tiktokFromCol.length > 0
+      ? tiktokFromCol.slice(0, 4)
+      : (fallbackTrending.length >= 4
+          ? fallbackTrending
+          : (data?.trendingProducts?.nodes ?? [])
+        ).slice(0, 4);
   const metaHero = data?.hero;
   const defaults = STORE_CONFIG.hero;
 
@@ -217,12 +330,13 @@ export async function loader({context}: Route.LoaderArgs) {
     shopDescription: data?.shop?.description ?? STORE_CONFIG.tagline,
     hero,
     collections,
+    tiktokProducts,
     products,
   };
 }
 
 export default function HomePage({loaderData}: Route.ComponentProps) {
-  const {hero, collections, products} = loaderData;
+  const {hero, collections, tiktokProducts, products} = loaderData;
 
   return (
     <div>
@@ -308,6 +422,9 @@ export default function HomePage({loaderData}: Route.ComponentProps) {
           </div>
         </section>
       ) : null}
+
+      {/* Section Vu sur TikTok / Arrivages tendance */}
+      <TikTokSection products={tiktokProducts} />
 
       {/* Dernières nouveautés produits */}
       {products.length > 0 ? (
