@@ -1,13 +1,13 @@
 import {getStandardRoute} from '@shopify/hydrogen';
-import {useRef} from 'react';
+import {useRef, useState} from 'react';
 import {Link, NavLink} from 'react-router';
+import {InlinePredictiveSearch} from '~/components/PredictiveSearchDialog';
 import {useCart} from '~/lib/cart';
 import {
   closeMobileMenu,
   MOBILE_MENU_ID,
   openCartDrawer,
   openMobileMenu,
-  openSearchDialog,
 } from '~/lib/cart-drawer';
 import {routeTemplates} from '~/lib/routes';
 import {STORE_CONFIG} from '~/lib/store-config';
@@ -26,6 +26,7 @@ export function SiteHeader({collections}: SiteHeaderProps) {
   const totalQuantity = useCart((state) => state.data.totalQuantity);
   const mobileMenuRef = useRef<HTMLDialogElement>(null);
   const pointerDownOnBackdrop = useRef(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   return (
     <>
@@ -101,68 +102,21 @@ export function SiteHeader({collections}: SiteHeaderProps) {
             />
           </Link>
 
-          {/* Centre Desktop : Vraie barre de recherche pilule */}
-          <a
-            href="/search"
-            onClick={(e) => {
-              if (
-                e.button !== 0 ||
-                e.metaKey ||
-                e.ctrlKey ||
-                e.shiftKey ||
-                e.altKey
-              ) {
-                return;
-              }
-              e.preventDefault();
-              openSearchDialog();
-            }}
-            aria-label="Rechercher un produit"
-            className="group hidden h-11 flex-1 items-center justify-between rounded-full border border-border-strong bg-surface-subtle/80 pr-1.5 pl-4 text-sm text-ink-muted transition-all hover:border-prime-blue hover:bg-white lg:flex lg:max-w-xl"
-          >
-            <span className="flex items-center gap-2.5 truncate">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.75}
-                className="h-4 w-4 shrink-0 text-ink-muted transition-colors group-hover:text-prime-blue-text"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z"
-                />
-              </svg>
-              <span className="truncate">
-                Rechercher un squishy, parfum, valise, cuisine…
-              </span>
-            </span>
-            <span className="inline-flex h-8 shrink-0 items-center rounded-full bg-prime-blue-soft px-3.5 text-xs font-semibold text-prime-blue-text transition-colors group-hover:bg-prime-blue group-hover:text-white">
-              Rechercher
-            </span>
-          </a>
+          {/* Centre Desktop : Vraie barre de recherche directe (sans modal ni flou) */}
+          <InlinePredictiveSearch className="hidden flex-1 lg:block lg:max-w-xl" />
 
           {/* Droite : Recherche mobile + Compte + Panier */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <a
-              href="/search"
-              onClick={(e) => {
-                if (
-                  e.button !== 0 ||
-                  e.metaKey ||
-                  e.ctrlKey ||
-                  e.shiftKey ||
-                  e.altKey
-                ) {
-                  return;
-                }
-                e.preventDefault();
-                openSearchDialog();
-              }}
+            <button
+              type="button"
+              onClick={() => setMobileSearchOpen((v) => !v)}
+              aria-expanded={mobileSearchOpen}
               aria-label="Rechercher un produit"
-              className="flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-subtle lg:hidden"
+              className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors lg:hidden ${
+                mobileSearchOpen
+                  ? 'bg-prime-blue-soft text-prime-blue-text'
+                  : 'text-ink hover:bg-surface-subtle'
+              }`}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -178,7 +132,7 @@ export function SiteHeader({collections}: SiteHeaderProps) {
                   d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z"
                 />
               </svg>
-            </a>
+            </button>
 
             <Link
               to="/account"
@@ -245,6 +199,16 @@ export function SiteHeader({collections}: SiteHeaderProps) {
             </a>
           </div>
         </div>
+
+        {/* Barre de recherche mobile intégrée (sans modal ni flou) */}
+        {mobileSearchOpen ? (
+          <div className="border-t border-border/70 bg-white px-4 py-2.5 lg:hidden">
+            <InlinePredictiveSearch
+              autoFocus
+              onClose={() => setMobileSearchOpen(false)}
+            />
+          </div>
+        ) : null}
 
         {/* Ligne 2 Desktop : Toutes les 8 collections en accès direct */}
         <div className="hidden border-t border-border/70 bg-white lg:block">

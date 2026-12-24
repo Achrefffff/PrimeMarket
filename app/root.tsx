@@ -23,7 +23,6 @@ import {
 } from 'react-router';
 import type {Route} from './+types/root';
 import {CartDrawer} from '~/components/CartDrawer';
-import {PredictiveSearchDialog} from '~/components/PredictiveSearchDialog';
 import {SiteFooter, type FooterPolicy} from '~/components/SiteFooter';
 import {SiteHeader, type NavCollection} from '~/components/SiteHeader';
 import {AnalyticsTracker} from '~/lib/analytics';
@@ -310,7 +309,6 @@ export default function App({loaderData}: Route.ComponentProps) {
         policies={loaderData.policies}
       />
       <CartDrawer />
-      <PredictiveSearchDialog />
     </CartProvider>
   );
 }
