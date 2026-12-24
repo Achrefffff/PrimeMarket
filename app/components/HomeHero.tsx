@@ -122,21 +122,16 @@ export function HomeHero({hero}: HomeHeroProps) {
       {/* Contenu éditorial */}
       <div className="relative mx-auto flex min-h-[520px] max-w-7xl flex-col justify-end px-4 pt-44 pb-10 sm:min-h-[560px] sm:px-6 md:justify-center md:py-16 lg:min-h-[620px] lg:px-8 lg:py-24">
         <div className="max-w-lg lg:max-w-xl">
-          {hero.eyebrow ? (
-            <div
-              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold backdrop-blur-sm ${
-                hasPhoto
-                  ? 'border-ink/10 bg-white/85 text-ink shadow-[var(--shadow-subtle)]'
-                  : 'border-white/20 bg-white/10 text-white'
-              }`}
-            >
-              <span className="h-2 w-2 rounded-full bg-prime-yellow ring-2 ring-prime-yellow/35" />
-              {hero.eyebrow}
-            </div>
-          ) : null}
+          <img
+            src="/images/logo-mark.png"
+            alt="Prime Market"
+            width={64}
+            height={64}
+            className="h-14 w-14 object-contain drop-shadow-xs sm:h-16 sm:w-16"
+          />
 
           <h1
-            className={`mt-5 font-display text-[34px] leading-[1.08] font-bold tracking-[-0.035em] sm:text-5xl lg:text-[56px] ${
+            className={`mt-4 font-display text-[34px] leading-[1.08] font-bold tracking-[-0.035em] sm:text-5xl lg:text-[56px] ${
               hasPhoto ? 'text-ink' : 'text-white'
             }`}
           >
