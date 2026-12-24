@@ -9,9 +9,9 @@ export const STORE_CONFIG = {
   tiktokUrl: 'https://www.tiktok.com/@destockprimemarket',
   tiktokHandle: '@destockprimemarket',
   announcementBar:
-    'Expédition soignée en France · Paiement 100 % sécurisé · Service client réactif',
+    'Click & Collect gratuit à Marseille · Expédition suivie en France · Paiement 100 % sécurisé',
   shippingInfo:
-    'Expédition suivie en France métropolitaine. Les frais et délais exacts sont calculés automatiquement à l’étape de paiement.',
+    'Expédition suivie en France métropolitaine ou retrait gratuit en Click & Collect à Marseille (Prime Market – 155 Rue de Rome & Droguy – 79 La Canebière), au choix lors du paiement.',
   returnsInfo:
     'Vous disposez d’un délai légal de rétractation de 14 jours après réception pour retourner un article non utilisé dans son emballage d’origine.',
   paymentInfo:
@@ -33,8 +33,8 @@ export const STORE_CONFIG = {
       description: 'Produits du quotidien, maison, beauté et univers enfants choisis pour leur rapport qualité-prix.',
     },
     {
-      title: 'Expédition suivie',
-      description: 'Préparation rapide et numéro de suivi communiqué dès le départ de votre colis.',
+      title: 'Livraison ou Click & Collect',
+      description: 'Expédition suivie en France ou retrait gratuit à Marseille (Rue de Rome & La Canebière).',
     },
     {
       title: 'Paiement sécurisé',

@@ -106,6 +106,21 @@ const PRODUCT_DETAIL_QUERY = gql(`
               handle
               title
             }
+            storeAvailability(first: 5) {
+              nodes {
+                available
+                pickUpTime
+                location {
+                  id
+                  name
+                  address {
+                    address1
+                    city
+                    zip
+                  }
+                }
+              }
+            }
           }
           swatch {
             color
@@ -140,6 +155,21 @@ const PRODUCT_DETAIL_QUERY = gql(`
           handle
           title
         }
+        storeAvailability(first: 5) {
+          nodes {
+            available
+            pickUpTime
+            location {
+              id
+              name
+              address {
+                address1
+                city
+                zip
+              }
+            }
+          }
+        }
       }
       selectedOrFirstAvailableVariant(
         selectedOptions: $selectedOptions
@@ -172,6 +202,21 @@ const PRODUCT_DETAIL_QUERY = gql(`
         product {
           handle
           title
+        }
+        storeAvailability(first: 5) {
+          nodes {
+            available
+            pickUpTime
+            location {
+              id
+              name
+              address {
+                address1
+                city
+                zip
+              }
+            }
+          }
         }
       }
     }
@@ -904,6 +949,86 @@ function ProductDetailContent({product}: {product: ProductDetailData}) {
               ) : null}
             </form>
 
+            {/* Click & Collect dynamique (depuis Shopify storeAvailability) */}
+            {(() => {
+              const pickups = (
+                selectedVariant?.storeAvailability?.nodes ?? []
+              ).filter((s) => s.available);
+              if (pickups.length === 0) return null;
+              return (
+                <div className="mt-5 rounded-2xl border border-border bg-surface-subtle/75 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.75}
+                        className="h-4 w-4 shrink-0 text-prime-blue-text"
+                        aria-hidden="true"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+                        />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"
+                        />
+                      </svg>
+                      <p className="font-display text-xs font-semibold tracking-[0.04em] text-ink uppercase">
+                        Click &amp; Collect gratuit
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-prime-yellow px-2.5 py-0.5 text-[11px] font-semibold text-ink">
+                      Marseille
+                    </span>
+                  </div>
+                  <ul className="mt-3 space-y-2.5">
+                    {pickups.map((item) => {
+                      const addr = [
+                        item.location.address.address1,
+                        [item.location.address.zip, item.location.address.city]
+                          .filter(Boolean)
+                          .join(' '),
+                      ]
+                        .filter(Boolean)
+                        .join(', ');
+                      return (
+                        <li
+                          key={item.location.id}
+                          className="flex items-start gap-2.5 text-xs"
+                        >
+                          <span
+                            className="mt-1 h-2 w-2 shrink-0 rounded-full bg-success"
+                            aria-hidden="true"
+                          />
+                          <div className="min-w-0">
+                            <p className="font-semibold text-ink">
+                              {item.location.name}
+                              {addr ? (
+                                <span className="font-normal text-ink-secondary">
+                                  {' '}
+                                  — {addr}
+                                </span>
+                              ) : null}
+                            </p>
+                            {item.pickUpTime ? (
+                              <p className="mt-0.5 text-[11px] text-ink-muted">
+                                {item.pickUpTime}
+                              </p>
+                            ) : null}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })()}
+
             {/* Accordéons Minimalistes */}
             <div className="mt-8 divide-y divide-border border-y border-border">
               <details open className="group py-4">
@@ -928,7 +1053,7 @@ function ProductDetailContent({product}: {product: ProductDetailData}) {
 
               <details className="group py-4">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-semibold text-ink">
-                  <span>Livraison &amp; Retours</span>
+                  <span>Livraison, Click &amp; Collect &amp; Retours</span>
                   <span
                     aria-hidden="true"
                     className="text-ink-muted transition-transform group-open:rotate-45"

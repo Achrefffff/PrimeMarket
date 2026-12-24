@@ -223,9 +223,11 @@ export default function CartPage() {
                     {subtotal ? formatPrice(subtotal) : '—'}
                   </dd>
                 </div>
-                <div className="flex justify-between">
-                  <dt className="text-ink-secondary">Livraison</dt>
-                  <dd className="text-ink-muted">Calculée au paiement</dd>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-ink-secondary">Livraison / Retrait</dt>
+                  <dd className="text-right text-ink-muted">
+                    Expédition ou Click &amp; Collect gratuit au choix
+                  </dd>
                 </div>
                 <div className="flex justify-between border-t border-border pt-3 text-base">
                   <dt className="font-display font-semibold text-ink">

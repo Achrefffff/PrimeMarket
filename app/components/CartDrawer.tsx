@@ -157,7 +157,8 @@ export function CartDrawer() {
             </span>
           </div>
           <p className="mt-1 text-xs text-ink-muted">
-            Frais de livraison et codes promo calculés à l’étape suivante.
+            Livraison en France ou Click &amp; Collect gratuit à Marseille au
+            choix à l’étape suivante.
           </p>
 
           <div className="mt-4 flex flex-col gap-2.5">
