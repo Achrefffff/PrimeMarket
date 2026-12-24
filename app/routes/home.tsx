@@ -75,11 +75,52 @@ const HOME_QUERY = gql(`
           url
           altText
         }
-        products(first: 1) {
+        products(first: 4) {
           nodes {
+            id
+            handle
+            title
+            vendor
+            availableForSale
+            options(first: 3) {
+              optionValues {
+                name
+              }
+            }
             featuredImage {
               url
               altText
+              width
+              height
+            }
+            priceRange {
+              minVariantPrice {
+                amount
+                currencyCode
+              }
+              maxVariantPrice {
+                amount
+                currencyCode
+              }
+            }
+            compareAtPriceRange {
+              minVariantPrice {
+                amount
+                currencyCode
+              }
+            }
+            selectedOrFirstAvailableVariant {
+              id
+              title
+              availableForSale
+              price {
+                amount
+                currencyCode
+              }
+              compareAtPrice {
+                amount
+                currencyCode
+              }
             }
           }
         }
@@ -282,11 +323,37 @@ export async function loader({context}: Route.LoaderArgs) {
     return ai - bi;
   });
 
-  const products = data?.products?.nodes ?? [];
-  const newestIds = new Set(products.slice(0, 4).map((p) => p.id));
+  // Sélection équilibrée de 8 produits phares mélangés sur tous les univers (100 % dynamique)
+  const newestProducts = data?.products?.nodes ?? [];
+  type HomeProduct = (typeof newestProducts)[number];
+  const mixedFeatured: HomeProduct[] = [];
+  const seenFeatured = new Set<string>();
+
+  for (let round = 0; round < 3 && mixedFeatured.length < 8; round++) {
+    for (const col of collections) {
+      if (mixedFeatured.length >= 8) break;
+      const candidate = col.products.nodes[round];
+      if (
+        candidate &&
+        candidate.availableForSale &&
+        !seenFeatured.has(candidate.id)
+      ) {
+        seenFeatured.add(candidate.id);
+        mixedFeatured.push(candidate);
+      }
+    }
+  }
+  for (const fallbackProd of newestProducts) {
+    if (mixedFeatured.length >= 8) break;
+    if (!seenFeatured.has(fallbackProd.id)) {
+      seenFeatured.add(fallbackProd.id);
+      mixedFeatured.push(fallbackProd);
+    }
+  }
+
   const tiktokFromCol = data?.tiktokCollection?.products?.nodes ?? [];
   const fallbackTrending = (data?.trendingProducts?.nodes ?? []).filter(
-    (p) => !newestIds.has(p.id),
+    (p) => !seenFeatured.has(p.id),
   );
   const tiktokProducts =
     tiktokFromCol.length > 0
@@ -295,6 +362,8 @@ export async function loader({context}: Route.LoaderArgs) {
           ? fallbackTrending
           : (data?.trendingProducts?.nodes ?? [])
         ).slice(0, 4);
+
+  const products = mixedFeatured;
   const metaHero = data?.hero;
   const defaults = STORE_CONFIG.hero;
 
