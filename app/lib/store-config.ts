@@ -6,8 +6,8 @@
 export const STORE_CONFIG = {
   brandName: 'Prime Market',
   tagline: 'L’essentiel malin du quotidien, sélectionné avec exigence.',
-  tiktokUrl: 'https://www.tiktok.com',
-  tiktokHandle: '@primemarket',
+  tiktokUrl: 'https://www.tiktok.com/@destockprimemarket',
+  tiktokHandle: '@destockprimemarket',
   announcementBar:
     'Expédition soignée en France · Paiement 100 % sécurisé · Service client réactif',
   shippingInfo:
