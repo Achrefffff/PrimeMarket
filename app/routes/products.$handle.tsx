@@ -19,6 +19,7 @@ import {AnalyticsEvent, getAnalytics} from '~/lib/analytics';
 import {openCartDrawer} from '~/lib/cart-drawer';
 import {
   cleanVendor,
+  formatPickupTime,
   formatPrice,
   shopifyImageSrcSet,
   shopifyImageUrl,
@@ -953,7 +954,21 @@ function ProductDetailContent({product}: {product: ProductDetailData}) {
             {(() => {
               const pickups = (
                 selectedVariant?.storeAvailability?.nodes ?? []
-              ).filter((s) => s.available);
+              )
+                .filter((s) => s.available)
+                .sort((a, b) => {
+                  const aPrime = a.location.name
+                    .toLowerCase()
+                    .includes('prime market')
+                    ? 0
+                    : 1;
+                  const bPrime = b.location.name
+                    .toLowerCase()
+                    .includes('prime market')
+                    ? 0
+                    : 1;
+                  return aPrime - bPrime;
+                });
               if (pickups.length === 0) return null;
               return (
                 <div className="mt-5 rounded-2xl border border-border bg-surface-subtle/75 p-4">
@@ -1017,7 +1032,7 @@ function ProductDetailContent({product}: {product: ProductDetailData}) {
                             </p>
                             {item.pickUpTime ? (
                               <p className="mt-0.5 text-[11px] text-ink-muted">
-                                {item.pickUpTime}
+                                {formatPickupTime(item.pickUpTime)}
                               </p>
                             ) : null}
                           </div>

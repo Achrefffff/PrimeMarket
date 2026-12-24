@@ -64,3 +64,20 @@ const FRENCH_POLICY_TITLES: Record<string, string> = {
 export function formatPolicyTitle(handle: string, fallbackTitle: string): string {
   return FRENCH_POLICY_TITLES[handle] ?? fallbackTitle;
 }
+
+const FRENCH_PICKUP_TIMES: Record<string, string> = {
+  'usually ready in 1 hour': 'Généralement prêt en 1 heure',
+  'usually ready in 2 hours': 'Généralement prêt en 2 heures',
+  'usually ready in 4 hours': 'Généralement prêt en 4 heures',
+  'usually ready in 24 hours': 'Généralement prêt en 24 heures',
+  'usually ready in 2-4 days': 'Généralement prêt sous 2 à 4 jours',
+  'usually ready in 5+ days': 'Généralement prêt sous 5 jours ou plus',
+};
+
+export function formatPickupTime(
+  pickUpTime: string | null | undefined,
+): string {
+  if (!pickUpTime) return '';
+  const key = pickUpTime.trim().toLowerCase();
+  return FRENCH_PICKUP_TIMES[key] ?? pickUpTime;
+}
