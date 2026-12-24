@@ -10,7 +10,7 @@
     "preview": "react-router build && vite preview",
     "lint": "eslint --no-error-on-unmatched-pattern .",
     "typecheck": "react-router typegen && tsc --noEmit && hydrogen gql check --fail-on-warn",
-    "deploy": "shopify hydrogen deploy"
+    "deploy": "shopify hydrogen deploy --assets-dir ./build/client --worker-dir ./build/server --build-command \"npm run build\""
   },
   "prettier": "@shopify/prettier-config",
   "dependencies": {
