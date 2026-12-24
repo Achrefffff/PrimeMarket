@@ -399,7 +399,7 @@ export default function ProductDetailRoute({loaderData}: Route.ComponentProps) {
     image: product.images.nodes.map((img) => img.url),
     brand: {
       '@type': 'Brand',
-      name: product.vendor || STORE_CONFIG.brandName,
+      name: cleanVendor(product.vendor) || STORE_CONFIG.brandName,
     },
     ...(activeVariant
       ? {
