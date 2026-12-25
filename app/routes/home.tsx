@@ -535,16 +535,23 @@ export default function HomePage({loaderData}: Route.ComponentProps) {
               </Link>
             </div>
 
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+            <div className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-pl-4 px-4 pb-2 sm:-mx-6 sm:scroll-pl-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4 lg:gap-6">
               {products.map((product, idx) => (
-                <ProductCard
+                <div
                   key={product.id}
-                  product={product}
-                  viewContext="collection"
-                  priority={idx < 4}
-                />
+                  className="w-[68vw] max-w-[260px] shrink-0 snap-start md:w-auto md:max-w-none"
+                >
+                  <ProductCard
+                    product={product}
+                    viewContext="collection"
+                    priority={idx < 4}
+                  />
+                </div>
               ))}
             </div>
+            <p className="mt-2 text-center text-[11px] font-medium text-ink-muted md:hidden">
+              Glissez horizontalement pour voir toute la sélection →
+            </p>
           </div>
         </section>
       ) : null}
