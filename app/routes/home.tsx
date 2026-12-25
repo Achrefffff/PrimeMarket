@@ -1,6 +1,7 @@
 import {getStandardRoute, gql} from '@shopify/hydrogen';
 import {Link} from 'react-router';
 import type {Route} from './+types/home';
+import {ClickCollectSection} from '~/components/ClickCollectSection';
 import {HomeHero, type HomeHeroData} from '~/components/HomeHero';
 import {ProductCard} from '~/components/ProductCard';
 import {TikTokSection} from '~/components/TikTokSection';
@@ -311,7 +312,8 @@ export async function loader({context}: Route.LoaderArgs) {
   const {data} = await storefront.graphql(HOME_QUERY);
 
   const subHandles = new Set<string>(STORE_CONFIG.squishySubCollectionHandles);
-  const rawCollections = (data?.collections?.nodes ?? []).filter(
+  const allCollectionNodes = data?.collections?.nodes ?? [];
+  const rawCollections = allCollectionNodes.filter(
     (c) => c.handle !== 'frontpage' && !subHandles.has(c.handle),
   );
   const orderIndex = new Map<string, number>(
@@ -322,6 +324,17 @@ export async function loader({context}: Route.LoaderArgs) {
     const bi = orderIndex.get(b.handle) ?? 99;
     return ai - bi;
   });
+
+  const subOrderIndex = new Map<string, number>(
+    STORE_CONFIG.squishySubCollectionHandles.map((h, idx) => [h, idx]),
+  );
+  const squishySubCollections = allCollectionNodes
+    .filter((c) => subHandles.has(c.handle))
+    .sort(
+      (a, b) =>
+        (subOrderIndex.get(a.handle) ?? 99) -
+        (subOrderIndex.get(b.handle) ?? 99),
+    );
 
   // Sélection équilibrée de 8 produits phares mélangés sur tous les univers (100 % dynamique)
   const newestProducts = data?.products?.nodes ?? [];
@@ -400,22 +413,57 @@ export async function loader({context}: Route.LoaderArgs) {
     shopDescription: data?.shop?.description ?? STORE_CONFIG.tagline,
     hero,
     collections,
+    squishySubCollections,
     tiktokProducts,
     products,
   };
 }
 
 export default function HomePage({loaderData}: Route.ComponentProps) {
-  const {hero, collections, tiktokProducts, products} = loaderData;
+  const {hero, collections, squishySubCollections, tiktokProducts, products} =
+    loaderData;
+
+  const mobileQuickLinks = [
+    {label: 'Squishies', to: '/collections/squishies', highlight: true},
+    {label: 'Petits prix', to: '/collections/jouets?sort_by=price-ascending'},
+    {label: 'Jouets & Enfants', to: '/collections/jouets'},
+    {label: 'Parfums & Beauté', to: '/collections/parfums-beaute'},
+    {label: 'Maison', to: '/collections/maison-rangement'},
+    {label: 'Cuisine', to: '/collections/cuisine-table'},
+    {label: 'Voyage', to: '/collections/voyage-quotidien'},
+  ];
 
   return (
     <div>
       <HomeHero hero={hero} />
 
-      {/* Grille des Collections */}
+      {/* Raccourcis rapides 1-tap (mobile uniquement) */}
+      <nav
+        aria-label="Accès rapides"
+        className="border-b border-border/70 bg-white md:hidden"
+      >
+        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto px-4 py-3">
+          {mobileQuickLinks.map((item) => (
+            <Link
+              key={item.label}
+              to={item.to}
+              prefetch="intent"
+              className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors ${
+                item.highlight
+                  ? 'border-prime-yellow bg-prime-yellow text-ink'
+                  : 'border-border bg-surface-subtle text-ink hover:border-prime-blue-text hover:text-prime-blue-text'
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      </nav>
+
+      {/* Grille des Collections (swipe horizontal sur mobile, grille 4 cols sur desktop) */}
       {collections.length > 0 ? (
         <section className="border-b border-border bg-[#F4F7FB]">
-          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
+          <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-20">
           <div className="flex items-end justify-between gap-4">
             <div>
               <p className="text-[11px] font-semibold tracking-[0.14em] text-prime-blue-text uppercase sm:text-xs">
@@ -433,7 +481,7 @@ export default function HomePage({loaderData}: Route.ComponentProps) {
             </Link>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
+          <div className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-pl-4 px-4 pb-2 sm:-mx-6 sm:scroll-pl-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4 lg:gap-6">
             {(() => {
               const usedCoverUrls = new Set<string>();
               return collections.map((col) => {
@@ -460,9 +508,9 @@ export default function HomePage({loaderData}: Route.ComponentProps) {
                     key={col.id}
                     to={href}
                     prefetch="intent"
-                    className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-white transition-[border-color,box-shadow] duration-300 hover:border-border-strong hover:shadow-[var(--shadow-card-hover)]"
+                    className="group flex w-[46vw] max-w-[200px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-border bg-white transition-[border-color,box-shadow] duration-300 hover:border-border-strong hover:shadow-[var(--shadow-card-hover)] md:w-auto md:max-w-none"
                   >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-subtle p-4">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-subtle p-3.5 sm:p-4">
                       {cover?.url ? (
                         <img
                           src={shopifyImageUrl(cover.url, 480)}
@@ -486,18 +534,18 @@ export default function HomePage({loaderData}: Route.ComponentProps) {
                         </div>
                       )}
                       {isToys ? (
-                        <span className="absolute top-2.5 left-2.5 rounded-full bg-prime-yellow px-2.5 py-0.5 text-[11px] font-semibold text-ink">
+                        <span className="absolute top-2 left-2 rounded-full bg-prime-yellow px-2.5 py-0.5 text-[10px] font-semibold text-ink sm:top-2.5 sm:left-2.5 sm:text-[11px]">
                           Enfants
                         </span>
                       ) : null}
                     </div>
-                    <div className="flex items-center justify-between gap-2 px-4 py-3.5">
-                      <h3 className="font-display text-sm font-semibold text-ink group-hover:text-prime-blue-text sm:text-[15px]">
+                    <div className="flex items-center justify-between gap-2 px-3.5 py-3 sm:px-4 sm:py-3.5">
+                      <h3 className="line-clamp-1 font-display text-[13px] font-semibold text-ink group-hover:text-prime-blue-text sm:text-[15px]">
                         {col.title}
                       </h3>
                       <span
                         aria-hidden="true"
-                        className="text-sm text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-prime-blue-text"
+                        className="shrink-0 text-sm text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-prime-blue-text"
                       >
                         →
                       </span>
@@ -507,6 +555,52 @@ export default function HomePage({loaderData}: Route.ComponentProps) {
               });
             })()}
           </div>
+
+          {/* Mini-rayon Squishies par style (swipe horizontal fluide) */}
+          {squishySubCollections.length > 0 ? (
+            <div className="mt-8 border-t border-border/80 pt-6">
+              <div className="flex items-center justify-between gap-3">
+                <p className="flex items-center gap-2 text-xs font-semibold text-ink">
+                  <span className="h-2 w-2 rounded-full bg-prime-yellow" />
+                  <span>Explorer les Squishies par style</span>
+                </p>
+                <Link
+                  to="/collections/squishies"
+                  className="text-xs font-semibold text-prime-blue-text hover:underline"
+                >
+                  Voir tous les Squishies →
+                </Link>
+              </div>
+              <div className="no-scrollbar -mx-4 mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-pl-4 px-4 pb-1 sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
+                {squishySubCollections.map((sub) => {
+                  const thumb =
+                    sub.image ?? sub.products.nodes[0]?.featuredImage ?? null;
+                  return (
+                    <Link
+                      key={sub.id}
+                      to={getStandardRoute(routeTemplates, 'collection', {
+                        collectionHandle: sub.handle,
+                      })}
+                      prefetch="intent"
+                      className="inline-flex min-h-12 shrink-0 snap-start items-center gap-2.5 rounded-full border border-border bg-white py-1.5 pr-4 pl-1.5 text-xs font-semibold text-ink shadow-2xs transition-colors hover:border-prime-blue-text hover:text-prime-blue-text"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-subtle p-1">
+                        {thumb?.url ? (
+                          <img
+                            src={shopifyImageUrl(thumb.url, 96)}
+                            alt=""
+                            loading="lazy"
+                            className="h-full w-full object-contain"
+                          />
+                        ) : null}
+                      </span>
+                      <span>{sub.title}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
           </div>
         </section>
       ) : null}
@@ -555,6 +649,9 @@ export default function HomePage({loaderData}: Route.ComponentProps) {
           </div>
         </section>
       ) : null}
+
+      {/* Bloc Click & Collect Gratuit Marseille (Prime Market & Droguy) */}
+      <ClickCollectSection />
 
       {/* Bannière éditoriale épurée */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
