@@ -1,7 +1,6 @@
 import {getStandardRoute, gql} from '@shopify/hydrogen';
 import {Link} from 'react-router';
 import type {Route} from './+types/home';
-import {ClickCollectSection} from '~/components/ClickCollectSection';
 import {HomeHero, type HomeHeroData} from '~/components/HomeHero';
 import {ProductCard} from '~/components/ProductCard';
 import {TikTokSection} from '~/components/TikTokSection';
@@ -312,8 +311,7 @@ export async function loader({context}: Route.LoaderArgs) {
   const {data} = await storefront.graphql(HOME_QUERY);
 
   const subHandles = new Set<string>(STORE_CONFIG.squishySubCollectionHandles);
-  const allCollectionNodes = data?.collections?.nodes ?? [];
-  const rawCollections = allCollectionNodes.filter(
+  const rawCollections = (data?.collections?.nodes ?? []).filter(
     (c) => c.handle !== 'frontpage' && !subHandles.has(c.handle),
   );
   const orderIndex = new Map<string, number>(
@@ -324,17 +322,6 @@ export async function loader({context}: Route.LoaderArgs) {
     const bi = orderIndex.get(b.handle) ?? 99;
     return ai - bi;
   });
-
-  const subOrderIndex = new Map<string, number>(
-    STORE_CONFIG.squishySubCollectionHandles.map((h, idx) => [h, idx]),
-  );
-  const squishySubCollections = allCollectionNodes
-    .filter((c) => subHandles.has(c.handle))
-    .sort(
-      (a, b) =>
-        (subOrderIndex.get(a.handle) ?? 99) -
-        (subOrderIndex.get(b.handle) ?? 99),
-    );
 
   // Sélection équilibrée de 8 produits phares mélangés sur tous les univers (100 % dynamique)
   const newestProducts = data?.products?.nodes ?? [];
@@ -413,15 +400,13 @@ export async function loader({context}: Route.LoaderArgs) {
     shopDescription: data?.shop?.description ?? STORE_CONFIG.tagline,
     hero,
     collections,
-    squishySubCollections,
     tiktokProducts,
     products,
   };
 }
 
 export default function HomePage({loaderData}: Route.ComponentProps) {
-  const {hero, collections, squishySubCollections, tiktokProducts, products} =
-    loaderData;
+  const {hero, collections, tiktokProducts, products} = loaderData;
 
   const mobileQuickLinks = [
     {label: 'Squishies', to: '/collections/squishies', highlight: true},
@@ -555,52 +540,6 @@ export default function HomePage({loaderData}: Route.ComponentProps) {
               });
             })()}
           </div>
-
-          {/* Mini-rayon Squishies par style (swipe horizontal fluide) */}
-          {squishySubCollections.length > 0 ? (
-            <div className="mt-8 border-t border-border/80 pt-6">
-              <div className="flex items-center justify-between gap-3">
-                <p className="flex items-center gap-2 text-xs font-semibold text-ink">
-                  <span className="h-2 w-2 rounded-full bg-prime-yellow" />
-                  <span>Explorer les Squishies par style</span>
-                </p>
-                <Link
-                  to="/collections/squishies"
-                  className="text-xs font-semibold text-prime-blue-text hover:underline"
-                >
-                  Voir tous les Squishies →
-                </Link>
-              </div>
-              <div className="no-scrollbar -mx-4 mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-pl-4 px-4 pb-1 sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
-                {squishySubCollections.map((sub) => {
-                  const thumb =
-                    sub.image ?? sub.products.nodes[0]?.featuredImage ?? null;
-                  return (
-                    <Link
-                      key={sub.id}
-                      to={getStandardRoute(routeTemplates, 'collection', {
-                        collectionHandle: sub.handle,
-                      })}
-                      prefetch="intent"
-                      className="inline-flex min-h-12 shrink-0 snap-start items-center gap-2.5 rounded-full border border-border bg-white py-1.5 pr-4 pl-1.5 text-xs font-semibold text-ink shadow-2xs transition-colors hover:border-prime-blue-text hover:text-prime-blue-text"
-                    >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-subtle p-1">
-                        {thumb?.url ? (
-                          <img
-                            src={shopifyImageUrl(thumb.url, 96)}
-                            alt=""
-                            loading="lazy"
-                            className="h-full w-full object-contain"
-                          />
-                        ) : null}
-                      </span>
-                      <span>{sub.title}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          ) : null}
           </div>
         </section>
       ) : null}
@@ -649,9 +588,6 @@ export default function HomePage({loaderData}: Route.ComponentProps) {
           </div>
         </section>
       ) : null}
-
-      {/* Bloc Click & Collect Gratuit Marseille (Prime Market & Droguy) */}
-      <ClickCollectSection />
 
       {/* Bannière éditoriale épurée */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
